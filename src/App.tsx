@@ -3,10 +3,10 @@ import { Canvas } from "@react-three/fiber";
 import { Physics } from "@react-three/rapier";
 import { Arena } from "./Arena";
 import { Doll, g, type Enemy } from "./Doll";
-import { Combat, enableAudio } from "./Combat";
+import { Combat } from "./Combat";
 import { NoToneMapping, PCFShadowMap } from "three";
 const heroes = ["Homelander", "Saul", "Patrick"],
-  buttons = ["Punch", "Jump", "Duck", "Ability 1", "Ability 2"];
+  buttons = ["Punch", "Jump", "Duck"];
 let serial = 0;
 function spawn(hero = 1, x = 0, z = 0): Enemy {
   return {
@@ -50,7 +50,6 @@ function Game({
 }
 function input(key: string, down: boolean) {
   if (down) {
-    if (g.hero === 2 && key === "Ability 1") enableAudio();
     g.active = true;
     g.actions.add(key);
     g.keys.add(key);
@@ -59,8 +58,6 @@ function input(key: string, down: boolean) {
 }
 const shortcuts: Record<string, string> = {
   Space: "Jump",
-  KeyQ: "Ability 1",
-  KeyE: "Ability 2",
   KeyF: "Punch",
 };
 export default function App() {
