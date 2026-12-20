@@ -1,11 +1,41 @@
-import { useMemo } from "react";
-import { DoubleSide } from "three";
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { DoubleSide, type Mesh } from "three";
 import { Box, finish, sides } from "./Arena";
 const skin = "#f5a470",
   gold = "#ffb938",
   red = "#d51029",
   blue = "#193675";
 const suits = [blue, "#25223a", "#364153"];
+export const eyeMotion = { x: 0, y: 0, hit: 0, fallen: false };
+
+function Eye({ side }: { side: number }) {
+  const pupil = useRef<Mesh>(null);
+  useFrame(({ clock }) => {
+    if (!pupil.current) return;
+    const jitter = eyeMotion.hit > 0 ? Math.sin(clock.elapsedTime * 55 + side) * 0.012 : 0;
+    const drift = Math.sin(clock.elapsedTime * 1.7 + side * 2) * 0.004;
+    pupil.current.position.x =
+      eyeMotion.x * 0.013 + drift + jitter * side;
+    pupil.current.position.y =
+      eyeMotion.y * 0.012 +
+      (eyeMotion.fallen ? -0.006 : 0) +
+      Math.sin(clock.elapsedTime * 2.3 + side) * 0.003;
+  });
+  const scleraRadius = side < 0 ? 0.056 : 0.047;
+  return (
+    <group position={[side * 0.073, 0.034 + (side < 0 ? 0 : 0.009), 0.148]}>
+      <mesh position-z={0} castShadow>
+        <circleGeometry args={[scleraRadius, 16]} />
+        <meshStandardMaterial {...finish} color="#fffdf6" />
+      </mesh>
+      <mesh ref={pupil} position={[0, 0, 0.006]}>
+        <circleGeometry args={[0.021, 12]} />
+        <meshStandardMaterial {...finish} color="#111018" />
+      </mesh>
+    </group>
+  );
+}
 export function Form({
   c,
   rows,
@@ -73,14 +103,7 @@ export function Head({ id }: { id: number }) {
         ]}
       />
       {sides.map((s) => (
-        <group key={s} position={[s * 0.073, 0.034, 0.148]}>
-          <Ball p={[0, 0, 0]} s={[0.067, 0.069, 0.054]} c="#fffdf6" />
-          <Ball
-            p={[-s * 0.004, 0.001, 0.048]}
-            s={[0.035, 0.037, 0.018]}
-            c="#161120"
-          />
-        </group>
+        <Eye key={s} side={s} />
       ))}
       <Form
         c={hair}
